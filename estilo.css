@@ -103,15 +103,6 @@ body {
 
 .emp.activo { background: var(--primario); color: #fff; }
 
-.boton-pdf-pedido {
-  background: #fff;
-  color: var(--primario);
-  border: 1.5px solid var(--primario);
-  cursor: pointer;
-}
-.boton-pdf-pedido:hover { background: var(--primario); color: #fff; }
-.boton-pdf-pedido[hidden] { display: none; }
-
 .boton-whatsapp {
   display: inline-flex;
   align-items: center;
@@ -126,6 +117,21 @@ body {
 }
 
 .boton-whatsapp:hover { background: #0e7039; }
+
+.acciones-pedido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.boton-pdf-pedido {
+  background: #fff;
+  color: var(--primario);
+  border: 1.5px solid var(--primario);
+  font-family: inherit;
+  cursor: pointer;
+}
+.boton-pdf-pedido:hover { background: var(--primario); color: #fff; }
 
 /* --- portada --- */
 
@@ -712,8 +718,10 @@ body {
 /* En pantalla chica la tabla no entra: se pasa a tarjetas. */
 @media (max-width: 700px) {
   .barra-caja { flex-wrap: wrap; }
+  .barra-caja { gap: 0.45rem; }
   .selector-empresa { order: 3; width: 100%; margin-left: 0; }
-  .boton-whatsapp { margin-left: auto; }
+  .acciones-pedido { order: 4; width: 100%; }
+  .acciones-pedido > * { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
   .tabla thead { display: none; }
   .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
   .tabla { border: 0; background: transparent; overflow: visible; }
