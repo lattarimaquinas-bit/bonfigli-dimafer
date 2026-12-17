@@ -9,7 +9,7 @@
      y no se pide a internet: si el cliente esta en el local, sin datos, el
      boton de bajar el pedido tiene que andar igual. -->
 <script src="jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=pedido-pdf-1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d5c4e'/><path d='M28 30h44M28 50h44M28 70h28' stroke='white' stroke-width='9' stroke-linecap='round'/></svg>">
 </head>
 <body>
@@ -21,10 +21,10 @@
       <span>Catálogo<small id="empresa-nombre"></small></span>
     </a>
     <div class="selector-empresa" id="selector-empresa"></div>
-    <button class="boton-whatsapp boton-pdf-pedido" id="descargar-pedido" type="button" hidden>
-    Bajar el pedido en PDF
-  </button>
-    <a class="boton-whatsapp" data-whatsapp id="boton-whatsapp" href="#">Pedir por WhatsApp</a>
+    <div class="acciones-pedido">
+      <button class="boton-whatsapp boton-pdf-pedido" id="descargar-pedido" type="button">Bajar pedido en PDF</button>
+      <a class="boton-whatsapp" data-whatsapp id="boton-whatsapp" href="#">Pedir por WhatsApp</a>
+    </div>
   </div>
 </header>
 
@@ -506,20 +506,17 @@ function actualizarLinksWhatsapp() {
    ya está anotado y no se le pierda al cambiar de página o de palabra. */
 function avisarPedido() {
   const caja = $("#aviso-pedido");
-  const botonPedido = $("#descargar-pedido");
   if (!caja) return;
   const n = totalMarcados();
   if (!n) {
     caja.textContent = "";
     caja.hidden = true;
-    botonPedido.hidden = true;
     return;
   }
   caja.textContent = n === 1
     ? "Anotaste 1 producto. Bajalo en PDF o mandalo por WhatsApp."
     : "Anotaste " + n + " productos. Bajalo en PDF o mandalo por WhatsApp.";
   caja.hidden = false;
-  botonPedido.hidden = false;
 }
 
 
@@ -599,11 +596,16 @@ document.addEventListener("keydown", (e) => {
  * cantidades ya escritos. Nadie tiene que volver a tipearla, que es donde se
  * pierden los pedidos. */
 function pdf_del_pedido() {
-  if (typeof window.jspdf === "undefined") {
-    avisar("No se pudo cargar el generador de PDF. Recarga la pagina.", "error");
+  const productos = productosDelPedido();
+  if (!productos.length) {
+    window.alert("Ingresá la cantidad de al menos un producto para bajar el pedido en PDF.");
     return;
   }
-  const jsPDF = window.jspdf.jsPDF;
+  const jsPDF = window.jspdf?.jsPDF;
+  if (!jsPDF) {
+    window.alert("No se pudo cargar el generador de PDF. Recargá la página e intentá de nuevo.");
+    return;
+  }
   const empresa = empresaActual();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
 
@@ -650,7 +652,6 @@ function pdf_del_pedido() {
   doc.text("Total", columnas[4].x + 1.5, y);
   y += 6;
 
-  const productos = productosDelPedido();
   let total = 0;
 
   doc.setFont("helvetica", "normal");
