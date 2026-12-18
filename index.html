@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo de productos</title>
-<meta name="description" content="Catálogo de productos para ferretería, taller y obra. BONFIGLI y DIMAFER. Pedidos por WhatsApp.">
+<meta name="description" content="Catálogo de productos para ferretería, taller y obra. BONFIGLI, DIMAFER y CABOS CASTELLI. Pedidos por WhatsApp.">
 <!-- La libreria que arma el PDF del pedido. Va guardada en la misma carpeta
      y no se pide a internet: si el cliente esta en el local, sin datos, el
      boton de bajar el pedido tiene que andar igual. -->
 <script src="jspdf.umd.min.js"></script>
-<link rel="stylesheet" href="estilo.css?v=pedido-pdf-1">
+<script src="cabos-castelli.js?v=20261218"></script>
+<link rel="stylesheet" href="estilo.css?v=cabos-castelli-1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d5c4e'/><path d='M28 30h44M28 50h44M28 70h28' stroke='white' stroke-width='9' stroke-linecap='round'/></svg>">
 </head>
 <body>
@@ -154,6 +155,7 @@ const CATALOGO = {"generado":"a mano o con Generar catalogo.py","whatsapp":"5493
    De acá para abajo no hay nada que cambiar.
    ========================================================================== */
 
+CATALOGO.empresas.push(CABOS_CASTELLI);
 const $ = (s) => document.querySelector(s);
 
 const ESTADO = { empresa: CATALOGO.empresas[0].id, texto: "", familia: "", pagina: 1 };
@@ -308,7 +310,8 @@ function dibujar() {
         '<tr data-indice="' + indice + '">' +
         '<td class="td-foto">' + fotoDe(p) + "</td>" +
         '<td class="codigo">' + codigo + "</td>" +
-        '<td class="producto">' + esc(p.descripcion) + "</td>" +
+        '<td class="producto">' + esc(p.descripcion) +
+        (p.presentacion ? '<small class="presentacion-producto">Presentación: ' + esc(p.presentacion) + "</small>" : "") + "</td>" +
         '<td class="familia-col">' + esc(p.familia) + "</td>" +
         '<td class="der precio">$ ' + numero(p.precio) + "</td>" +
         '<td class="centro celda-cant">' + campoCantidad(indice) + "</td>" +
@@ -435,6 +438,7 @@ function pintarEmpresa() {
   }
 
   const botonExcel = $("#descargar-excel");
+  botonExcel.hidden = empresa.id === "cabos-castelli";
   const esDimafer = empresa.id === "dimafer";
   const archivoExcel = esDimafer ? "lista-precios-dimafer.xlsx" : "lista-precios.xlsx";
   botonExcel.href = esDimafer ? archivoExcel + "?v=1115" : archivoExcel + "?v=315a57ca8581";
@@ -712,7 +716,7 @@ function productosDelPedido() {
     const numeroCantidad = parseFloat(String(cantidad).replace(",", "."));
     return {
       codigo: producto.codigo,
-      descripcion: producto.descripcion,
+      descripcion: descripcionParaPedido(producto),
       cantidad: cantidad,
       cantidadNum: Number.isFinite(numeroCantidad) ? numeroCantidad : 1,
       precio: Number(producto.precio) || 0,
@@ -764,9 +768,12 @@ $("#filas").addEventListener("click", (e) => {
  * Con cantidad va adelante, entre el signo de multiplicar y el código, que es
  * como lo escribe cualquiera: "3 x 53261". Sin cantidad queda como estaba,
  * "- 53261 · COMPRESOR JB 2/100 M". */
+function descripcionParaPedido(producto) {
+  return producto.descripcion + (producto.presentacion ? " (Presentación: " + producto.presentacion + ")" : "");
+}
 function lineaProducto(producto, cantidad = "") {
   const ahead = cantidad ? cantidad + " \u00d7 " : "";
-  return "- " + ahead + producto.codigo + " \u00b7 " + producto.descripcion;
+  return "- " + ahead + producto.codigo + " \u00b7 " + descripcionParaPedido(producto);
 }
 
 /* --- utilidades --- */
@@ -799,7 +806,7 @@ function fotoDe(producto) {
     '" target="_blank" title="Ver la foto más grande">' +
     '<img src="' + ruta + '" alt="' + esc(producto.descripcion) +
     '" loading="lazy" decoding="async">' +
-    "</a>"
+    "</a>" + (producto.fotoFamilia ? '<small class="foto-familia">Foto de familia</small>' : "")
   );
 }
 
