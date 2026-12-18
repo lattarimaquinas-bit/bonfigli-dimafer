@@ -758,3 +758,11 @@ body {
     color: var(--gris);
   }
 }
+
+.foto-familia { display: block; margin-top: .2rem; color: var(--gris); font-size: .72rem; }
+.presentacion-producto { display: block; margin-top: .15rem; color: var(--gris); }
+@media (max-width: 950px) {
+  .barra-caja { flex-wrap: wrap; }
+  .selector-empresa { order: 3; width: 100%; margin-left: 0; flex-wrap: wrap; }
+  .acciones-pedido { order: 4; width: 100%; }
+}
